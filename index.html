@@ -530,25 +530,28 @@ a{ color:inherit; }
 .accent{ color:var(--orange); }
 .paper .accent{ color:var(--accent-text); }
 
-/* первый экран: знак из точек сверху, крупный заголовок под ним; плитки направлений (19.11.2026, вместо ролика —
-   ролики теперь внутри разделов): на телефоне и планшете сразу под заголовком, на широком ПК — справа, знак и заголовок слева */
+/* первый экран (26.11.2026): рекламный ролик «Одна история» — главный продающий блок, рядом с заголовком: на телефоне
+   сразу под заголовком, плитки направлений под ним; на ПК ролик справа во всю высоту экрана (и едет за прокруткой
+   до конца блока), слева знак, заголовок, текст с кнопками и плитки. До 26.11 справа стояли плитки — копия в versions/ */
 .ch-hero{ min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; }
-.hero-body{ width:100%; padding-top:calc(var(--head) + 26svh); padding-bottom:var(--space-5); display:grid; gap:var(--space-3); grid-template-areas:"h1" "dirs" "soon" "row"; }
+.hero-body{ width:100%; padding-top:calc(var(--head) + 26svh); padding-bottom:var(--space-5); display:grid; gap:var(--space-3); grid-template-areas:"h1" "vid" "dirs" "soon" "row"; }
 .hero-body > h1{ grid-area:h1; }
+.hero-vid{ grid-area:vid; }
 .hero-dirs{ grid-area:dirs; min-width:0; }
 @media (min-width:40em){ .hero-body{ padding-top:calc(var(--head) + 28svh); } }
-@media (min-width:80em){
+@media (min-width:64em){
   .hero-body{
-    --dirsw:min(38rem, 48vw);   /* плитка не уже 195 px — «автоматизация» на ПК в строку без переноса */
+    --vidw:min(24rem, calc((100svh - var(--head) - 6rem) * 9 / 16));
     flex:1; padding-top:calc(var(--head) + var(--space-2)); padding-bottom:var(--space-5);
-    grid-template-columns:minmax(0, 1fr) var(--dirsw); grid-template-rows:1fr auto auto; grid-template-areas:"h1 dirs" "row dirs" ". soon";
-    column-gap:var(--space-4); row-gap:var(--space-4);
+    grid-template-columns:minmax(0, 1fr) var(--vidw); grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:"h1 vid" "row vid" "dirs vid" "soon vid";
+    column-gap:var(--space-6); row-gap:var(--space-4);
   }
   /* над заголовком — полоса для знака; заголовок ужат так, чтобы «на рост вашего бизнеса» влезало в колонку одной строкой */
-  .hero .hero-body > h1{ margin-top:max(22svh, 8rem); align-self:end;
-    font-size:min(var(--fs-h1), calc((min(100vw, var(--wrap)) - 2 * var(--gutter) - var(--dirsw) - var(--space-4)) / 15.4)); }
-  .hero .hero-dirs{ width:var(--dirsw); align-self:center; }
-  .hero .hero-soon{ width:var(--dirsw); }
+  .hero .hero-body > h1{ margin-top:max(22svh, 8rem);
+    font-size:min(var(--fs-h1), calc((min(100vw, var(--wrap)) - 2 * var(--gutter) - var(--vidw) - var(--space-6)) / 15.4)); }
+  .hero .hero-vid{ width:var(--vidw); align-self:start; position:sticky; top:calc(var(--head) + var(--space-2)); }
+  .hero .hero-dirs, .hero .hero-soon{ max-width:40rem; }
 }
 /* пустые разделы «скоро» — компактный ряд под плитками, чтобы первый экран не вырастал */
 .hero-soon{ grid-area:soon; min-width:0; }
@@ -645,7 +648,7 @@ a{ color:inherit; }
 @media (prefers-reduced-motion:no-preference){
   .js .lines .line > span{ transform:translateY(105%); animation:line-up 1.05s var(--ease-out) forwards; animation-delay:calc(var(--i, 0) * 120ms + 350ms); }
   .js .hero-row{ opacity:0; animation:fade-up .9s var(--ease-out) .75s forwards; }
-  .js .hero-dirs, .js .hero-soon{ opacity:0; animation:fade-up .9s var(--ease-out) .6s forwards; }
+  .js .hero-vid, .js .hero-dirs, .js .hero-soon{ opacity:0; animation:fade-up .9s var(--ease-out) .6s forwards; }
 }
 @keyframes line-up{ to{ transform:none; } }
 @keyframes fade-up{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
@@ -1026,6 +1029,13 @@ footer{ position:relative; z-index:2; background:var(--footer); color:var(--on-f
         <span class="line"><span style="--i:0">Вся мощь ИИ&nbsp;—</span></span>
         <span class="line"><span style="--i:1">на рост вашего <em>бизнеса</em></span></span>
       </h1>
+      <figure class="vid hero-vid" id="video">
+        <video controls playsinline preload="none" width="720" height="1280" poster="/assets/video/odna-istoriya-poster.jpg"
+               aria-label="Рекламный ролик «Рычага»: одна история в семи стилях">
+          <source src="/assets/video/odna-istoriya.mp4" type="video/mp4">
+        </video>
+        <figcaption>Одна история в&nbsp;7&nbsp;стилях&nbsp;— со&nbsp;звуком, 3&nbsp;минуты</figcaption>
+      </figure>
       <div class="hero-dirs">
         <!--GEN:dirs-->
 <nav class="dirs" id="napravleniya" aria-label="Направления">
@@ -1093,6 +1103,14 @@ footer{ position:relative; z-index:2; background:var(--footer); color:var(--on-f
 <!--/GEN:soon-->
       </div>
     </div>
+    <script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoObject",
+ "name": "Как привлечь клиентов с ИИ: одна история в 7 стилях",
+ "description": "Жил-был мастер, о котором никто не знал. Аудит, 15 рабочих дней улучшений, сопровождение и выход в другие города — одна история «Рычага», рассказанная в семи разных стилях.",
+ "thumbnailUrl": "https://rychagai.ru/assets/video/odna-istoriya-poster.jpg",
+ "contentUrl": "https://rychagai.ru/assets/video/odna-istoriya.mp4",
+ "uploadDate": "2026-11-26T10:00:00+04:00", "duration": "PT3M20S", "inLanguage": "ru"}
+    </script>
   </section>
 
   <!-- 1. Целая команда в одном -->
@@ -1593,7 +1611,7 @@ footer{ position:relative; z-index:2; background:var(--footer); color:var(--on-f
     const W = vw >= 1024, t = topOf(scene);
     if (scene === 'lever') {                // первый экран: знак в полосе над заголовком
       const b = band(scene, t, false), h1 = (textEls.lever || $(textOf.lever)).getBoundingClientRect();
-      const vid = $('.hero-dirs'), v = vid && vid.getBoundingClientRect();
+      const vid = $('.hero-vid'), v = vid && vid.getBoundingClientRect();   // 26.11: справа снова ролик (до этого — плитки)
       // на широком ПК справа стоят плитки направлений — знак по левому краю текста, до плиток; на телефоне плитки под заголовком — знак во всю ширину
       if (v && v.left > h1.left + 200) return { x: h1.left, y: b.y, w: Math.max(160, v.left - 48 - h1.left), h: b.h, align: 'left' };
       return { x: vw * .05, y: b.y, w: vw * .9, h: b.h };
