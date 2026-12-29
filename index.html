@@ -1825,13 +1825,13 @@ footer{ position:relative; z-index:2; background:var(--footer); color:var(--on-f
 
   /* ---------------- нижняя панель: только когда на экране нет таких же кнопок ---------------- */
   const dock = $('.dock');
-  const twins = $$('.hero-cta, .order-actions, .call-actions');
+  const twins = $$('.hero-cta a[href^="tel:"], .call-actions a[href^="tel:"]');
   if ('IntersectionObserver' in window) {
     const onScreen = new Set();
     const io = new IntersectionObserver((es) => {
-      for (const e of es) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      for (const e of es) e.intersectionRatio >= 0.95 ? onScreen.add(e.target) : onScreen.delete(e.target);
       dock.classList.toggle('show', onScreen.size === 0);
-    });
+    }, {threshold: 0.95});
     twins.forEach((t) => io.observe(t));
   } else dock.classList.add('show');
 
